@@ -341,10 +341,10 @@ body.editing .hero .portrait .htools{display:block}
 <div id="epanel" class=""><div class="box">
   <div id="gatebox" style="display: none;"><h4>Edit this page</h4><p>The passcode only hides the controls. It does not encrypt anything: anyone holding this file can read it, so keep private material out of it.</p>
   <form id="egate"><input id="epass" type="password" placeholder="Passcode" autocomplete="off"><button type="submit">Unlock</button></form>
-  <div class="note">Default passcode is abraam. You can change it once you are in.</div></div>
+  <div class="note">Default passcode is abraam. You can change it once you are in. <a href="#" id="epassreset" style="text-decoration:underline">Forgot it? Reset it</a></div></div>
   <div id="editbox" style="display: block;">
     <h4>Editing</h4>
-    <p>Tap any text to change it. Every image carries Replace, Cover, move and remove controls; cards carry arrows and a category menu. The bar at the bottom exports a copy with your edits baked in.</p>
+    <p>Tap any text to change it. Images carry Replace, Cover, move and remove controls, and cards carry arrows and a category menu. The bar at the bottom holds Publish, History and Lock.</p><p><b>Ctrl+S</b> saves the page and publishes it. Every save keeps the version before it, so History can take you back.</p>
     <input id="epassnew" type="text" placeholder="New passcode"><button id="epassset">Change passcode</button>
     <div id="etrash"><div class="trh">Removed in this session</div><div class="tri"><span class="trk">stat</span><span class="trl">Label</span><button data-rest="0">Restore</button></div><div class="tri"><span class="trk">stat</span><span class="trl">One site</span><button data-rest="1">Restore</button></div><div class="tri"><span class="trk">stat</span><span class="trl">Inspection requests</span><button data-rest="2">Restore</button></div><div class="tri"><span class="trk">stat</span><span class="trl">Mega-project</span><button data-rest="3">Restore</button></div><button class="trclear" id="etrashclear">Clear list</button></div>
     <div class="note">Edits are kept in this browser only. Export writes a new HTML file that keeps them anywhere. The passcode is a gate, not security.</div>
@@ -687,7 +687,10 @@ try{
       if(!remote) return;
       var raw=null; try{raw=localStorage.getItem(KEY)}catch(e){}
       if(raw) return;
+      var keepPass=store.pass, keepHist=store.hist;
       store=Object.assign(blank(),remote);
+      store.pass=keepPass||'abraam';
+      if(keepHist) store.hist=keepHist;
       try{ apply(); render(); renderHero(); }catch(e){}
     }).catch(function(){});
   }
@@ -847,6 +850,11 @@ function renderTrash(){
 function init(){
   const b=document.getElementById('editbtn'), pan=document.getElementById('epanel');
   if(b)b.onclick=()=>pan.classList.toggle('open');
+  try{
+    const g=document.getElementById('gatebox'), eb=document.getElementById('editbox');
+    if(g) g.style.display = unlocked?'none':'block';
+    if(eb) eb.style.display = unlocked?'block':'none';
+  }catch(e){}
   var taps=0,tapT=null;
   document.addEventListener('click',function(ev){
     var nm=ev.target&&ev.target.closest?ev.target.closest('#heroBox h1'):null;
@@ -859,9 +867,10 @@ function init(){
     const v=document.getElementById('epass').value;
     if(v===store.pass){unlocked=true; document.body.classList.add('editing'); b.classList.add('on'); b.textContent='Editing';
       document.getElementById('gatebox').style.display='none'; document.getElementById('editbox').style.display='block';
-      heroTools(); bindHero(); reopen(); renderTrash(); status('Unlocked')}
+      heroTools(); bindHero(); reopen(); renderTrash(); status('Unlocked'); try{if(window.__hint)window.__hint()}catch(e){} }
     else status('Wrong passcode')};
-  document.getElementById('elock').onclick=()=>{unlocked=false; document.body.classList.remove('editing'); b.classList.remove('on'); b.textContent='Edit';
+    var pr=document.getElementById('epassreset'); if(pr)pr.onclick=function(ev){ev.preventDefault(); store.pass=PASS_DEFAULT; save(); status('Passcode reset to abraam')};
+document.getElementById('elock').onclick=()=>{unlocked=false; document.body.classList.remove('editing'); b.classList.remove('on'); b.textContent='Edit';
     document.getElementById('gatebox').style.display='block'; document.getElementById('editbox').style.display='none';
     pan.classList.remove('open'); closeView(); render(); status('Locked')};
   document.getElementById('eexport').onclick=()=>exportFile();
@@ -1046,6 +1055,9 @@ function copyEmail(btn){
     return btoa(bin);
   }
   function repoInfo(){
+    var host=location.hostname||'';
+    var seg=location.pathname.split('/').filter(Boolean);
+    if(/\.github\.io$/i.test(host) && seg.length>=1) return {owner:host.split('.')[0], repo:seg[0], branch:'main'};
     var m=location.pathname.match(/^\/([^\/]+)\/([^\/]+)/);
     if(!m) return null;
     return {owner:m[1], repo:m[2], branch:'main'};
@@ -1211,5 +1223,16 @@ function copyEmail(btn){
     }
   });
 })();
+</script>
+
+<script id="edithint">
+window.__hint=function(){
+  var t=document.getElementById('saveToast');
+  if(!t){ t=document.createElement('div'); t.id='saveToast';
+    t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:88px;z-index:99999;background:#1b1b1b;color:#f3efe8;font:500 13px/1.45 system-ui,-apple-system,sans-serif;padding:10px 16px;border-radius:3px;max-width:88vw;text-align:center;opacity:0;transition:opacity .2s';
+    document.body.appendChild(t); }
+  t.textContent='Editing is on. Tap any text to change it. Ctrl+S saves and publishes.';
+  t.style.opacity='1'; clearTimeout(t._h); t._h=setTimeout(function(){t.style.opacity='0'},5200);
+};
 </script>
 </body></html>
