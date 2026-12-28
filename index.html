@@ -401,9 +401,11 @@ function editify(p){
     sec.querySelectorAll('.efile').forEach(el=>{const x=el.querySelector('.docx');
       if(x)x.onclick=ev=>{ev.preventDefault();ev.stopPropagation();E.removeSecFile(p.id,i,el.dataset.u)}});
   });
+  const addpic=document.createElement('button'); addpic.className='addimg'; addpic.id='addpic'; addpic.textContent='+ Add a picture';
+  addpic.onclick=()=>pickImage(p,null,'add');
   const add=document.createElement('button'); add.className='addimg'; add.textContent='+ Add a section';
   add.onclick=()=>E.addSection(p.id);
-  const body=view.querySelector('.body'); if(body)body.after(add);
+  const body=view.querySelector('.body'); if(body){body.after(addpic); addpic.after(add);}
 }
 function blockOp(p,i,op){
   const E=window.__edit, b=p.blocks[i]; if(!b)return;
@@ -580,11 +582,14 @@ function bindHero(){
 }
 function pickHero(){
   const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
-  inp.onchange=()=>{const f=inp.files[0]; if(!f)return; const r=new FileReader();
+  inp.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+  document.body.appendChild(inp);
+  const clean=()=>{try{inp.remove()}catch(e){}};
+  inp.onchange=()=>{const f=inp.files[0]; if(!f){clean();return;} const r=new FileReader();
     r.onload=()=>{const im=new Image(); im.onload=()=>{const sc=Math.min(1,1200/im.width);
       const c=document.createElement('canvas'); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
       c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-      window.__edit.heroImg(c.toDataURL('image/jpeg',0.82))}; im.src=r.result};
+      window.__edit.heroImg(c.toDataURL('image/jpeg',0.82)); clean()}; im.src=r.result};
     r.readAsDataURL(f)};
   inp.click();
 }
@@ -831,7 +836,9 @@ function heroTools(){
   const b=document.createElement('button'); b.textContent='Replace photo';
   const d=document.createElement('div'); d.className='htools'; d.appendChild(b); fig.appendChild(d);
   b.onclick=()=>{const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
-    inp.onchange=()=>{const f=inp.files[0]; if(!f)return; const r=new FileReader();
+    inp.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+    document.body.appendChild(inp);
+    inp.onchange=()=>{const f=inp.files[0]; if(!f){try{inp.remove()}catch(e){} return;} const r=new FileReader();
       r.onload=()=>{const im=new Image(); im.onload=()=>{const sc=Math.min(1,1200/im.width);
         const c=document.createElement('canvas'); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
         c.getContext('2d').drawImage(im,0,0,c.width,c.height); E.heroImg(c.toDataURL('image/jpeg',0.82))}; im.src=r.result};
