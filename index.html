@@ -327,7 +327,7 @@ body.editing #npbar{display:flex}
         <button data-t="light" aria-pressed="false">Light</button>
         <button data-t="dark" aria-pressed="true">Dark</button>
       </div>
-      <button id="editbtn" aria-hidden="true" tabindex="-1" style="display:none" class="on">Editing</button>
+      <button id="editbtn" aria-hidden="true" tabindex="-1" style="display:none" class="">Edit</button>
     </div>
   </div>
   <div class="hero" id="heroBox"><div>
@@ -359,10 +359,10 @@ body.editing #npbar{display:flex}
 <div id="view" class=""></div><div id="lb"></div>
 <div id="ebanner"><span class="ebdot"></span><b>Editing</b><span class="ebh">Changes save in this browser</span><span class="ebsp"></span><button id="eexport">Export copy</button><button id="erevert">Revert all</button><button id="elock">Lock</button></div>
 <div id="epanel" class=""><div class="box">
-  <div id="gatebox" style="display: none;"><h4>Edit this page</h4><p>The passcode only hides the controls. It does not encrypt anything: anyone holding this file can read it, so keep private material out of it.</p>
+  <div id="gatebox" style="display: block;"><h4>Edit this page</h4><p>The passcode only hides the controls. It does not encrypt anything: anyone holding this file can read it, so keep private material out of it.</p>
   <form id="egate"><input id="epass" type="password" placeholder="Passcode" autocomplete="off"><button type="submit">Unlock</button></form>
   <div class="note">You can change it once you are in. <a href="#" id="epassreset" style="text-decoration:underline">Forgot it? Reset it</a></div></div>
-  <div id="editbox" style="display: block;">
+  <div id="editbox" style="display: none;">
     <h4>Editing</h4>
     <p>Tap any text to change it. Images carry Replace, Cover, move and remove controls, and cards carry arrows and a category menu. The bar at the bottom holds Publish, History and Lock.</p><p><b>Ctrl+S</b> saves the page and publishes it. Every save keeps the version before it, so History can take you back.</p>
     <input id="epassnew" type="text" placeholder="New passcode"><button id="epassset">Change passcode</button>
